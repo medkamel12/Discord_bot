@@ -84,3 +84,24 @@ Game state lives in **data/GUILD_ID.json** by default. Use DATA_DIR to point to 
 | No mission DM | Use /mission in Council. Make sure you joined there. |
 | Empty history after update | Stop immediately, check DATA_DIR and restore your backup. |
 | Bot offline | Check the hosting dashboard, plan limits, runtime and console. Schedules need a running process. |
+
+## Mention chat
+
+Select the real bot from Discord's @ menu anywhere in a normal server text channel. No /join or /setup is needed for chat. Leave Message Content Intent off. Ensure the bot can view the channel, send messages and read message history for threaded replies. DMs, threads, bots, ordinary conversation and untagged replies are ignored.
+
+Try @BusterSquad bot followed by one of these messages.
+
+- hey / 3aslema / عسلامة
+- roast me / challenge / pick Valorant or League / roll 20 / flip a coin
+- help / how do I rob / who is king? / my balance
+- forget (clears your temporary conversation in this channel)
+
+Game answers are read-only and use this room only. Replies are visible in the channel. Use slash commands to play and /mission for private tasks.
+
+### Optional open-ended conversation
+
+Built-in replies work immediately. For free-form questions add OPENAI_API_KEY and AI_CHANNEL_IDS in WispByte → Configuration → Environment. Use a separate OpenAI API key from https://platform.openai.com/api-keys with API billing enabled. Keep DISCORD_TOKEN and GUILD_ID unchanged. Set AI_CHANNEL_IDS to a comma-separated list of Discord text channel IDs, e.g. the ID of #meow-bot. Save and restart. Never commit credentials. No new packages are needed.
+
+Only enable AI in channels whose members know about it. In listed channels the bot sends unmatched directed questions and the same person's last two AI exchanges from that channel to OpenAI with store disabled. Keep the private Council off the list for local replies only. No ordinary chat, attachments, profiles, game state or channel history are supplied. AI replies can be wrong. Memory expires after ten minutes or on restart. Use @BusterSquad bot forget to clear it early. This does not delete Discord messages or provider logs.
+
+AI_HOURLY_LIMIT defaults to 30 calls per UTC hour per running instance and resets on restart. This is not a billing cap. Three requests can be in flight. Mentions have a three-second cooldown. Override OPENAI_MODEL to use a compatible Responses API model. Clear AI_CHANNEL_IDS and restart to disable external chat.

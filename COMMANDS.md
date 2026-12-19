@@ -169,3 +169,19 @@ Real Discord server owner only. Set up public first, then private with councilro
 **/reset-powers** — Server owner • release everyone, end events and clear temporary government powers
 
 **/remove player** — Server owner • retire an inactive player
+
+## Mention chat
+
+
+
+Select the real bot from Discord's @ menu anywhere in a normal server text channel. No /join or /setup is needed for chat. Leave Message Content Intent off. Ensure the bot can view the channel, send messages and read message history for threaded replies. DMs, threads, bots, ordinary conversation and untagged replies are ignored.
+
+Try @BusterSquad bot followed by one of these messages.
+
+- hey / 3aslema / عسلامة
+- roast me / challenge / pick Valorant or League / roll 20 / flip a coin
+- help / how do I rob / who is king? / my balance
+- forget (clears your temporary conversation in this channel)
+
+Game answers are read-only and use this room only. Replies are visible in the channel. Use slash commands to play and /mission for private tasks.
+

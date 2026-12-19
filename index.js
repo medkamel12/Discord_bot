@@ -1,3 +1,4 @@
+import {makeChat, mentionText} from './chat.js'
 import {Client,GatewayIntentBits as I,PermissionFlagsBits as P,ChannelType,Events,MessageFlags} from 'discord.js'
 import {existsSync} from 'node:fs'
 import {commands,guide,notes} from './commands.js'
@@ -183,12 +184,34 @@ client.on(Events.InteractionCreate,async i=>{
  if(i.deferred||i.replied)await i.editReply(e instanceof Rule?e.message:'Could not finish. Check /status and the bot console.').catch(warn)
  }
 })
-client.on(Events.MessageCreate,m=>{
- if(!available||m.author.bot||m.guildId!==GUILD_ID)return
- const r=Object.values(data).find(x=>x.channel===m.channelId),p=r?.players[m.author.id]
- if(!r?.started||!p?.active||!eligible(r,m.author.id))return
- p.stats.messages++
- if((new Date().getUTCHours()+1)%24<5)p.stats.late++
+const answerMention = makeChat()
+client.on(Events.MessageCreate, async m => {
+ if (!available || m.author.bot || m.guildId !== GUILD_ID || m.webhookId) return
+ const roomHere = () => Object.values(data).find(x => x.channel === m.channelId)
+ const r = roomHere(), uid = m.author.id, player = r?.players[uid]
+ if (r?.started && player?.active && eligible(r,uid)) {
+  player.stats.messages++
+  if ((new Date().getUTCHours()+1)%24 < 5) player.stats.late++
+ }
+ try {
+  const text = mentionText(m,client.user.id)
+  if (text === null || m.channel.type !== ChannelType.GuildText) return
+  function canReply() {
+   const room = roomHere()
+   return m.channel.permissionsFor(guild.members.me)?.has([P.ViewChannel,P.SendMessages]) &&
+    (!room || (safe(room) && eligible(room,uid)))
+  }
+  if (!canReply()) return
+  const content = await answerMention({
+   text, uid, channelId:m.channelId, room:r,
+   typing:()=>m.channel.sendTyping().catch(()=>{})
+  })
+  if (!content || !canReply()) return
+  const payload = {content, allowedMentions:{parse:[],repliedUser:false}, flags:MessageFlags.SuppressEmbeds}
+  if (m.channel.permissionsFor(guild.members.me).has(P.ReadMessageHistory))
+   await m.reply({...payload,failIfNotExists:false})
+  else await m.channel.send(payload)
+ } catch (err) { warn(err) }
 })
 client.on(Events.VoiceStateUpdate,(before,after)=>{
  if(!available||after.guild.id!==GUILD_ID||!after.channelId||before.channelId)return
